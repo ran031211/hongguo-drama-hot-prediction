@@ -1,9 +1,9 @@
-# 基于 XGBoost 的抖音微短剧热度预测与影响因素分析
+# 基于 XGBoost 的红果短剧热度预测与影响因素分析
 
 > 大数据管理与运用 · 毕业设计工程
-> 数据来源：抖音「AI 短剧榜」真实采集（2026-05 ~ 2026-10），共 **800 部**微短剧
+> 数据来源：红果「AI 短剧榜」真实采集（2026-05 ~ 2026-10），共 **800 部**短剧
 
-本工程围绕"**一部微短剧能否成为爆款**"这一业务问题，完成从**数据采集入库 → 预处理与特征工程 → 探索性分析 → XGBoost 建模 → 影响因素归因 → 可视化预测工作台**的完整链路，全部代码可一键复现。
+本工程围绕"**一部短剧能否成为爆款**"这一业务问题，完成从**数据采集入库 → 预处理与特征工程 → 探索性分析 → XGBoost 建模 → 影响因素归因 → 可视化预测工作台**的完整链路，全部代码可一键复现。
 
 ---
 
@@ -68,7 +68,7 @@ python src/verify_webmodel.py     # 端到端验证部署模型结构一致性
 # 启动 Web 服务（Flask 分层应用）
 cd webapp && python run.py        # 默认 0.0.0.0:5000
 
-# 若要写入真实 MySQL（需先建库建表：mysql < sql/douyin_schema.sql）
+# 若要写入真实 MySQL（需先建库建表：mysql < sql/hongguo_schema.sql）
 python src/load_mysql.py          # 巡检 + 入库；连不上 MySQL 时自动降级 SQLite
 python src/load_mysql.py --check  # 只做治理巡检，不写库
 ```
@@ -84,7 +84,7 @@ python src/load_mysql.py --check  # 只做治理巡检，不写库
 │   ├── raw/                        # 标准化原始层（parquet + csv）
 │   └── processed/                  # 建模数据集 ml_dataset.parquet
 ├── sql/
-│   └── douyin_schema.sql           # ODS/DWS/ADS 三层建表 + 3 个分析视图
+│   └── hongguo_schema.sql           # ODS/DWS/ADS 三层建表 + 3 个分析视图
 ├── src/
 │   ├── config.py                   # 全局配置（路径/标签口径/题材词表/情感词典）
 │   ├── load_real_data.py           # 模块一：真实数据加载与原始层构建
@@ -107,7 +107,7 @@ python src/load_mysql.py --check  # 只做治理巡检，不写库
 │   ├── figures/                    # 分析图表（运行 eda.py / model.py 时生成）
 │   ├── models/                     # 最优分类/回归模型 pkl
 │   ├── dashboard/                  # webmodel.json（部署模型，Flask 服务读取）
-│   ├── douyin_drama.sqlite         # SQL 三层建模产物（6 表 + 3 视图，服务读取）
+│   ├── hongguo_drama.sqlite         # SQL 三层建模产物（6 表 + 3 视图，服务读取）
 │   ├── eda_summary.json            # EDA 结论
 │   ├── model_metrics.json          # 建模全部指标
 │   └── data_quality_report.json    # 数据质量报告
@@ -165,7 +165,7 @@ python src/load_mysql.py --check  # 只做治理巡检，不写库
 
 **第二大发现：口碑（评分）几乎无区分力。**
 热评均分与热度的秩相关仅 **0.017**，评分档位之间爆款率无单调关系。
-这提示"叫好"与"叫座"在微短剧赛道上是两件事。
+这提示"叫好"与"叫座"在短剧赛道上是两件事。
 
 **第三大发现：题材本身携带显著先验。**
 `题材·重生` 增益占比 4.25% 居首，`萌宝`（爆款率 50%）、`宫廷`（47%）明显高于全站 20%。

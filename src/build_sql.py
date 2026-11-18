@@ -6,9 +6,9 @@
        默认会先尝试连接）。本模块是它在**一键全流程**里的离线替身：
        只做两件确定能跑完的事 ——
          ① 六维数据治理巡检（唯一性/完整性/一致性/有效性/隐私性/分布）
-         ② 落地 SQLite 版本（outputs/douyin_drama.sqlite，5 张表）
+         ② 落地 SQLite 版本（outputs/hongguo_drama.sqlite，5 张表）
 
-       若要写入真实 MySQL：先 `mysql < sql/douyin_schema.sql` 建表，
+       若要写入真实 MySQL：先 `mysql < sql/hongguo_schema.sql` 建表，
        再执行 `python src/load_mysql.py`。
 
  用法：python src/build_sql.py

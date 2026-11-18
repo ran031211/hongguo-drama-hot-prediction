@@ -1,26 +1,26 @@
 /* =====================================================================
    tokens.css · 设计变量
    ---------------------------------------------------------------------
-   浅色工具风：单一品牌色 + 中性灰阶，不用霓虹与玻璃拟态。
+   浅色工具风：紫罗兰品牌色 + neutral 中性阶，卡片带 rose/purple 模糊光斑装饰。
    所有颜色、间距、字号只在此定义，其余样式表一律通过 var() 引用。
    ===================================================================== */
 :root {
   /* ---- 中性色阶 ---- */
-  --c-page:        #f5f6f8;
+  --c-page:        #fafafa;
   --c-surface:     #ffffff;
   --c-surface-alt: #fafbfc;
-  --c-border:      #e2e5ea;
-  --c-border-strong: #cdd2da;
-  --c-text:        #1e2430;
-  --c-text-2:      #5a6472;
-  --c-text-3:      #8b94a3;
+  --c-border:      #e4e4e7;
+  --c-border-strong: #d4d4d8;
+  --c-text:        #27272a;
+  --c-text-2:      #52525b;
+  --c-text-3:      #a1a1aa;
   --c-text-invert: #ffffff;
 
   /* ---- 品牌色（单一强调色） ---- */
-  --c-accent:      #2f5fd0;
-  --c-accent-weak: #eaf0fc;
-  --c-accent-dark: #23489f;
-  --grad-accent:   linear-gradient(135deg, #2f5fd0 0%, #6a8bef 100%);
+  --c-accent:      #7c3aed;
+  --c-accent-weak: #f5f3ff;
+  --c-accent-dark: #6d28d9;
+  --grad-accent:   linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%);
 
   /* ---- 分档语义色（题材选题） ---- */
   --c-tier-top:    #c0392b;
@@ -39,13 +39,13 @@
   --c-neg:         #2f7f6a;
 
   /* ---- 特征组 ---- */
-  --c-g-content:   #2f5fd0;
+  --c-g-content:   #7c3aed;
   --c-g-rating:    #2f7f6a;
-  --c-g-engage:    #7a5cc4;
+  --c-g-engage:    #db2777;
   --c-g-text:      #d98324;
 
   /* ---- 次级填充（图表次级系列等） ---- */
-  --c-accent-soft: #9bb0e0;
+  --c-accent-soft: #c4b5fd;
 
   /* ---- 状态底色（verdict / badge） ---- */
   --c-tint-top:    #fdeceb;
@@ -54,7 +54,9 @@
   --c-tint-low:    #ebf5f1;
 
   /* ---- 背景纹理点 / 顶栏 ---- */
-  --c-page-dots:   rgba(30, 40, 60, .05);
+  --c-page-dots:   rgba(124, 58, 237, .05);
+  --blob-rose:     #fda4af;
+  --blob-purple:   #d8b4fe;
   --c-header:      rgba(255, 255, 255, .85);
   color-scheme: light;
 
@@ -77,7 +79,7 @@
   --fs-3xl: 38px;
 
   /* ---- 其他 ---- */
-  --radius:    8px;
+  --radius:    10px;
   --radius-sm: 5px;
   --shadow-1:  0 1px 2px rgba(24, 32, 48, .06);
   --shadow-2:  0 6px 18px rgba(24, 32, 48, .10);
@@ -115,11 +117,11 @@
   /* 暗色下「反色文字」是深色：品牌色本身变亮，深字压亮底（7.9:1） */
   --c-text-invert: #0a0a0c;
 
-  --c-accent:      #7aa2f7;
-  --c-accent-weak: rgba(122, 162, 247, .13);
-  --c-accent-dark: #a9c1fa;
-  --grad-accent:   linear-gradient(135deg, #5b8cff 0%, #8f7bf0 100%);
-  --c-accent-soft: #4a5878;
+  --c-accent:      #a78bfa;
+  --c-accent-weak: rgba(167, 139, 250, .14);
+  --c-accent-dark: #c4b5fd;
+  --grad-accent:   linear-gradient(135deg, #8b5cf6 0%, #e879f9 100%);
+  --c-accent-soft: #52456e;
 
   --c-tier-top:    #e8604c;
   --c-tier-high:   #e5a04b;
@@ -134,9 +136,9 @@
   --c-pos:         #e8604c;
   --c-neg:         #4eb598;
 
-  --c-g-content:   #7aa2f7;
+  --c-g-content:   #a78bfa;
   --c-g-rating:    #4eb598;
-  --c-g-engage:    #a78bfa;
+  --c-g-engage:    #f472b6;
   --c-g-text:      #e5a04b;
 
   --c-tint-top:    #2a1715;
@@ -145,6 +147,8 @@
   --c-tint-low:    #0f211c;
 
   --c-page-dots:   rgba(255, 255, 255, .045);
+  --blob-rose:     rgba(253, 164, 175, .20);
+  --blob-purple:   rgba(216, 180, 254, .16);
   --c-header:      rgba(19, 19, 22, .85);
 
   --shadow-1: 0 1px 2px rgba(0, 0, 0, .45);
@@ -165,11 +169,11 @@
     --c-text-3:      #8e8e99;
     --c-text-invert: #0a0a0c;
 
-    --c-accent:      #7aa2f7;
-    --c-accent-weak: rgba(122, 162, 247, .13);
-    --c-accent-dark: #a9c1fa;
-    --grad-accent:   linear-gradient(135deg, #5b8cff 0%, #8f7bf0 100%);
-    --c-accent-soft: #4a5878;
+    --c-accent:      #a78bfa;
+    --c-accent-weak: rgba(167, 139, 250, .14);
+    --c-accent-dark: #c4b5fd;
+    --grad-accent:   linear-gradient(135deg, #8b5cf6 0%, #e879f9 100%);
+    --c-accent-soft: #52456e;
 
     --c-tier-top:    #e8604c;
     --c-tier-high:   #e5a04b;
@@ -184,9 +188,9 @@
     --c-pos:         #e8604c;
     --c-neg:         #4eb598;
 
-    --c-g-content:   #7aa2f7;
+    --c-g-content:   #a78bfa;
     --c-g-rating:    #4eb598;
-    --c-g-engage:    #a78bfa;
+    --c-g-engage:    #f472b6;
     --c-g-text:      #e5a04b;
 
     --c-tint-top:    #2a1715;
@@ -195,6 +199,8 @@
     --c-tint-low:    #0f211c;
 
     --c-page-dots:   rgba(255, 255, 255, .045);
+    --blob-rose:     rgba(253, 164, 175, .20);
+    --blob-purple:   rgba(216, 180, 254, .16);
     --c-header:      rgba(19, 19, 22, .85);
 
     --shadow-1: 0 1px 2px rgba(0, 0, 0, .45);

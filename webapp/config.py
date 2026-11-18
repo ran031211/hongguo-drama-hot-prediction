@@ -21,8 +21,8 @@ class Config:
     """基础配置。"""
 
     # ---------- 应用元信息 ----------
-    APP_NAME = "微短剧热度预测系统"
-    APP_SUBTITLE = "基于 XGBoost 的抖音 AI 微短剧热度预测与影响因素分析"
+    APP_NAME = "短剧热度预测系统"
+    APP_SUBTITLE = "基于 XGBoost 的红果 AI 短剧热度预测与影响因素分析"
     VERSION = "1.0.0"
 
     # ---------- 路径 ----------
@@ -42,7 +42,7 @@ class Config:
 
     # ---------- 数据集 ----------
     ML_DATASET_CSV = DATA_PROCESSED_DIR / "ml_dataset.csv"
-    SQLITE_FILE = OUTPUTS_DIR / "douyin_drama.sqlite"
+    SQLITE_FILE = OUTPUTS_DIR / "hongguo_drama.sqlite"
 
     # ---------- 推理服务 ----------
     # 冷启动模型上线前即可计算，是「新剧实时预测」的默认口径；

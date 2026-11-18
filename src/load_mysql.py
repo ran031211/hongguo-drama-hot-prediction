@@ -2,8 +2,8 @@
 =======================================================================
  模块一 · 数据管理：MySQL 多表入库 + 数据治理巡检
 -----------------------------------------------------------------------
- 前置：先执行 sql/douyin_schema.sql 建库建表
-   mysql -u root -p < sql/douyin_schema.sql
+ 前置：先执行 sql/hongguo_schema.sql 建库建表
+   mysql -u root -p < sql/hongguo_schema.sql
 
  用法：python src/load_mysql.py            # 巡检 + 入库（失败自动降级 SQLite）
        python src/load_mysql.py --check    # 只做数据质量巡检，不写库
@@ -37,7 +37,7 @@ def load_raw():
     return {k: pd.read_parquet(v) for k, v in RAW.items()}
 
 
-# ODS 三表在库中的列顺序（严格对齐 sql/douyin_schema.sql）
+# ODS 三表在库中的列顺序（严格对齐 sql/hongguo_schema.sql）
 ODS_DRAMA_COLS = ["drama_id", "drama_name", "category", "episodes", "heat_text",
                   "heat_value", "like_count", "collect_count", "hot_rating_avg",
                   "rank_no", "page_no", "rank_tag", "rank_tag_present", "summary"]
@@ -194,7 +194,7 @@ def load_to_mysql():
     except Exception as e:
         print(f"  !! 无法连接 MySQL：{type(e).__name__}")
         print("     请先启动 MySQL 并执行建表脚本：")
-        print("       mysql -u root -p < sql/douyin_schema.sql")
+        print("       mysql -u root -p < sql/hongguo_schema.sql")
         print(f"     当前连接串：{MYSQL_URL}（可在 src/config.py 修改）")
         return False
 
@@ -209,14 +209,14 @@ def load_to_mysql():
         print(f"  {t:<20} 写入 {len(d):,} 行")
 
     print("\n  入库完成，可用以下 SQL 验证：")
-    print("    USE douyin_drama;")
+    print("    USE hongguo_drama;")
     print("    SELECT * FROM v_heat_rank LIMIT 10;")
     print("    SELECT * FROM v_genre_heat;")
     print("    SELECT * FROM v_comment_signal LIMIT 10;")
     return True
 
 
-# SQLite 版视图：与 sql/douyin_schema.sql 的三个视图语义一致。
+# SQLite 版视图：与 sql/hongguo_schema.sql 的三个视图语义一致。
 # 差异仅在于 v_genre_heat —— MySQL 用 SUBSTRING_INDEX + 数字辅助表炸开多标签，
 # SQLite 无该函数，改为在 Python 侧物化一张 genre_split 辅助表后再建视图，
 # 结果集完全相同（drama_cnt >= 19 的 20 种题材，与建模题材口径一致）。
@@ -278,7 +278,7 @@ def export_sqlite():
     """无 MySQL 环境时的轻量替代：导出 SQLite（5 表 + 1 辅助表 + 3 视图）"""
     banner("导出 SQLite 版本（MySQL 不可用时的替身）")
     import sqlite3
-    db = OUTPUTS / "douyin_drama.sqlite"
+    db = OUTPUTS / "hongguo_drama.sqlite"
     if db.exists():
         db.unlink()
     conn = sqlite3.connect(db)
@@ -311,7 +311,7 @@ def export_sqlite():
 
 
 def main():
-    ap = argparse.ArgumentParser(description="微短剧数据集 MySQL 入库与治理巡检")
+    ap = argparse.ArgumentParser(description="短剧数据集 MySQL 入库与治理巡检")
     ap.add_argument("--check", action="store_true", help="只巡检不写库")
     ap.add_argument("--export", action="store_true", help="导出 SQLite 版本")
     ap.add_argument("--skip-check", action="store_true", help="跳过巡检")

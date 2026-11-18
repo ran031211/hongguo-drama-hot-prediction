@@ -437,8 +437,8 @@ def main():
                    "p90": float(s.quantile(.90)), "max": float(s.max())}
 
     payload = {
-        "meta": {"title": "抖音微短剧热度预测工作台",
-                 "topic": "基于 XGBoost 的抖音微短剧热度预测与影响因素分析",
+        "meta": {"title": "红果短剧热度预测工作台",
+                 "topic": "基于 XGBoost 的红果短剧热度预测与影响因素分析",
                  "n_samples": int(len(d)), "test_size": TEST_SIZE,
                  "hot_quantile": 0.80},
         "models": {"cold": model_a, "full": model_b},

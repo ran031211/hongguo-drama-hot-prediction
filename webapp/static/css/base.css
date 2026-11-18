@@ -111,7 +111,43 @@ h1, h2, h3, h4 { margin: 0; font-weight: 600; line-height: 1.35; }
   gap: var(--sp-5);
 }
 
-.page-head { display: flex; align-items: center; gap: var(--sp-4); flex-wrap: wrap; }
+/* 页头：右上角 rose/purple 模糊光斑装饰（参考 violet 风格组件） */
+.page-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+.page-head::before,
+.page-head::after {
+  content: "";
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(30px);
+  pointer-events: none;
+  z-index: 0;
+}
+.page-head::before {
+  width: 150px;
+  height: 92px;
+  right: -14px;
+  top: -40px;
+  background: var(--blob-rose);
+  opacity: .5;
+}
+.page-head::after {
+  width: 92px;
+  height: 92px;
+  right: 96px;
+  top: -52px;
+  background: var(--blob-purple);
+  opacity: .55;
+}
+.page-head > * {
+  position: relative;
+  z-index: 1;
+}
 .page-head__title {
   font-size: var(--fs-xl);
   display: flex;

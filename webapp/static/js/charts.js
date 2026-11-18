@@ -10,9 +10,9 @@
 
   /* 兜底值 = 浅色主题（CSS 加载失败时图表仍可读） */
   const FALLBACK = {
-    text: "#1e2430", text2: "#5a6472", text3: "#8b94a3",
-    axis: "#cdd2da", split: "#eef0f3",
-    accent: "#2f5fd0", accentSoft: "#9bb0e0",
+    text: "#27272a", text2: "#52525b", text3: "#a1a1aa",
+    axis: "#d4d4d8", split: "#f0f0f2",
+    accent: "#7c3aed", accentSoft: "#c4b5fd",
     top: "#c0392b", high: "#d98324", mid: "#7b8494", low: "#2f7f6a",
     surface: "#ffffff"
   };
@@ -23,7 +23,7 @@
   const GROUP_COLOR = {
     "内容属性": C.accent,
     "观众口碑": C.low,
-    "评论互动": "#7a5cc4",
+    "评论互动": "#db2777",
     "文本态度": C.high
   };
 
@@ -75,7 +75,7 @@
 
     GROUP_COLOR["内容属性"] = C.accent;
     GROUP_COLOR["观众口碑"] = C.low;
-    GROUP_COLOR["评论互动"] = cssVar("--c-g-engage") || "#7a5cc4";
+    GROUP_COLOR["评论互动"] = cssVar("--c-g-engage") || "#db2777";
     GROUP_COLOR["文本态度"] = C.high;
 
     TIER_COLOR["首选"] = C.top;

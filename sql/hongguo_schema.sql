@@ -1,9 +1,9 @@
 -- =====================================================================
---  抖音微短剧数据仓库 · 建库建表脚本
---  课题：基于 XGBoost 的抖音微短剧热度预测与影响因素分析
+--  红果短剧数据仓库 · 建库建表脚本
+--  课题：基于 XGBoost 的红果短剧热度预测与影响因素分析
 -- ---------------------------------------------------------------------
---  数据来源：抖音「AI 短剧榜」真实采集（2026-05 ~ 2026-10）
---  分析单元：一部微短剧（drama）
+--  数据来源：红果「AI 短剧榜」真实采集（2026-05 ~ 2026-10）
+--  分析单元：一部短剧（drama）
 --  分层设计：
 --      ODS 原始层  drama_info / drama_hot_comment / drama_ep1_comment
 --      DWS 汇总层  drama_comment_agg（评论侧聚合宽表）
@@ -12,17 +12,17 @@
 --  字符集：utf8mb4（短剧名与评论含 emoji）
 -- =====================================================================
 
-CREATE DATABASE IF NOT EXISTS douyin_drama
+CREATE DATABASE IF NOT EXISTS hongguo_drama
     DEFAULT CHARACTER SET utf8mb4
     DEFAULT COLLATE utf8mb4_unicode_ci;
-USE douyin_drama;
+USE hongguo_drama;
 
 -- ---------------------------------------------------------------------
 -- ODS-1  剧集主表：榜单剧集清单 + 热度 + 互动 + 简介
 -- ---------------------------------------------------------------------
 DROP TABLE IF EXISTS drama_info;
 CREATE TABLE drama_info (
-    drama_id          BIGINT       NOT NULL COMMENT '短剧唯一 ID（抖音作品 ID）',
+    drama_id          BIGINT       NOT NULL COMMENT '短剧唯一 ID（红果作品 ID）',
     drama_name        VARCHAR(255) NOT NULL COMMENT '短剧名称',
     category          VARCHAR(255) NOT NULL COMMENT '题材分类（"/"分隔的多标签）',
     episodes          INT          NOT NULL COMMENT '总集数',
@@ -40,7 +40,7 @@ CREATE TABLE drama_info (
     PRIMARY KEY (drama_id),
     KEY idx_heat (heat_value),
     KEY idx_rank (rank_no)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='微短剧剧集主表（ODS）';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='短剧剧集主表（ODS）';
 
 -- ---------------------------------------------------------------------
 -- ODS-2  热评事实表：每部剧的 Top 热评（含用户评分）
