@@ -58,6 +58,7 @@ class InsightService:
             out.append({
                 "genre": name,
                 "n": s.get("n", 0),
+                "k": s.get("k", 0),
                 "hot_rate": round(float(s.get("hot_rate", 0.0)), 1),
                 "ci_low": round(float(s.get("ci", [0, 0])[0]), 1),
                 "ci_high": round(float(s.get("ci", [0, 0])[1]), 1),
@@ -154,6 +155,7 @@ class InsightService:
             out[name] = {
                 "label": m["name"],
                 "auc": round(float(m["metrics"]["auc"]), 4),
+                "ap": round(float(m["metrics"].get("ap", 0.0)), 4),
                 "roc": curves.get("roc", {}),
                 "pr": curves.get("pr", {}),
             }

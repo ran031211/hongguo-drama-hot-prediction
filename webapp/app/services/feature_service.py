@@ -141,7 +141,44 @@ class FeatureService:
         if spec.hot_digg_mean is not None:
             values["log_hot_digg_sum"] = _log1p(float(spec.hot_digg_mean) * 9.0)
 
+        # 未显式传入的联动反馈特征：按 800 部真实样本的分箱经验均值补齐，
+        # 避免出现「评分 9.5 但好评率 0%」或「平均 100 赞但百赞占比 0%」的矛盾输入
+        if spec.hot_rating_mean is not None:
+            r = float(spec.hot_rating_mean)
+            if spec.hot_rating_good is None:
+                values["hot_rating_good"] = _interp(r, _RATING_TO_GOOD)
+            if spec.hot_rating_bad is None:
+                values["hot_rating_bad"] = _interp(r, _RATING_TO_BAD)
+        if spec.ep1_digg_mean is not None and spec.ep1_hot_ratio is None:
+            values["ep1_hot_ratio"] = _interp(float(spec.ep1_digg_mean), _EP1_DIGG_TO_HOT_RATIO)
+
         return values
+
+
+# 基于 data/processed/ml_dataset.csv (n=800) 分箱均值拟合的经验锚点
+_RATING_TO_GOOD = (
+    (0.0, 0.00), (4.5, 0.16), (5.8, 0.38), (7.0, 0.50),
+    (7.9, 0.65), (8.5, 0.73), (8.9, 0.78), (9.3, 0.87), (9.8, 0.98), (10.0, 1.00),
+)
+_RATING_TO_BAD = (
+    (0.0, 0.80), (4.5, 0.52), (5.8, 0.34), (7.0, 0.22),
+    (7.9, 0.14), (8.5, 0.07), (8.9, 0.03), (9.3, 0.00), (10.0, 0.00),
+)
+_EP1_DIGG_TO_HOT_RATIO = (
+    (0.0, 0.00), (5.0, 0.00), (10.0, 0.005), (15.0, 0.02),
+    (25.0, 0.06), (40.0, 0.10), (70.0, 0.15), (150.0, 0.25), (300.0, 0.35),
+)
+
+
+def _interp(x: float, anchors: tuple[tuple[float, float], ...]) -> float:
+    """分段线性插值（超出锚点区间时截断在端点）。"""
+    if x <= anchors[0][0]:
+        return anchors[0][1]
+    for (x0, y0), (x1, y1) in zip(anchors, anchors[1:]):
+        if x <= x1:
+            t = (x - x0) / (x1 - x0) if x1 > x0 else 0.0
+            return round(y0 + t * (y1 - y0), 4)
+    return anchors[-1][1]
 
 
 def _log1p(value: float) -> float:

@@ -20,6 +20,9 @@
   --c-accent:      #7c3aed;
   --c-accent-weak: #f5f3ff;
   --c-accent-dark: #6d28d9;
+  --c-accent-border: rgba(124, 58, 237, .35);
+  --c-accent-shadow: rgba(124, 58, 237, .26);
+  --c-prob-primary-bg: linear-gradient(155deg, #f5f3ff 0%, #ffffff 100%);
   --grad-accent:   linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%);
 
   /* ---- 分档语义色（题材选题） ---- */
@@ -120,6 +123,9 @@
   --c-accent:      #a78bfa;
   --c-accent-weak: rgba(167, 139, 250, .14);
   --c-accent-dark: #c4b5fd;
+  --c-accent-border: rgba(167, 139, 250, .42);
+  --c-accent-shadow: rgba(139, 92, 246, .35);
+  --c-prob-primary-bg: linear-gradient(155deg, rgba(167, 139, 250, .16) 0%, #171720 100%);
   --grad-accent:   linear-gradient(135deg, #8b5cf6 0%, #e879f9 100%);
   --c-accent-soft: #52456e;
 
@@ -172,6 +178,9 @@
     --c-accent:      #a78bfa;
     --c-accent-weak: rgba(167, 139, 250, .14);
     --c-accent-dark: #c4b5fd;
+    --c-accent-border: rgba(167, 139, 250, .42);
+    --c-accent-shadow: rgba(139, 92, 246, .35);
+    --c-prob-primary-bg: linear-gradient(155deg, rgba(167, 139, 250, .16) 0%, #171720 100%);
     --grad-accent:   linear-gradient(135deg, #8b5cf6 0%, #e879f9 100%);
     --c-accent-soft: #52456e;
 

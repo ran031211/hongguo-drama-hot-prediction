@@ -56,6 +56,27 @@ WEB_FEAT_FEEDBACK = ["hot_rating_mean", "hot_rating_good", "hot_rating_bad",
 WEB_FEAT_CONTENT = FEAT_CONTENT                      # 40 维：集数/题材/爽点/简介
 WEB_FEAT_FULL = WEB_FEAT_CONTENT + WEB_FEAT_FEEDBACK  # 50 维
 
+# 由真实数据集 EDA 证实严格单调正相关的互动/正向态度特征：
+# 对全特征部署版施加 XGBoost 原生单调性约束 (+1)，防止 640 训练样本下树分裂产生
+# 「点赞/正面情感上升但预测概率局部下跌」的过拟合锯齿；评分与催更仍保持无约束 (0)。
+MONOTONE_POS = frozenset({
+    "log_hot_digg_sum", "hot_digg_mean",
+    "ep1_digg_mean", "ep1_hot_ratio",
+    "ep1_pos_ratio",
+})
+
+
+def _monotone_tuple(feat_cols: list[str]) -> tuple[int, ...] | None:
+    vec = tuple(1 if f in MONOTONE_POS else 0 for f in feat_cols)
+    return vec if any(vec) else None
+
+
+def _load_ml_dataset() -> pd.DataFrame:
+    pq = DATA_PROCESSED / "ml_dataset.parquet"
+    if pq.exists():
+        return pd.read_parquet(pq)
+    return pd.read_csv(DATA_PROCESSED / "ml_dataset.csv")
+
 FEATURE_GROUP = {f: GROUP_OF[f] for f in WEB_FEAT_FULL}
 FEATURE_GROUP.update({f: "内容属性" for f in WEB_FEAT_CONTENT})
 
@@ -245,11 +266,12 @@ def export_shap_lut(X: pd.DataFrame, prob_model, nbins: int = 8):
     return {"edges": edges, "means": means}, importance
 
 
-def pick_config(Xtr, ytr, Xte, yte, tag):
+def pick_config(Xtr, ytr, Xte, yte, tag, monotone_constraints=None):
     cands = []
     print(f"  [{tag}] {'配置':<30} {'测试AUC':>8} {'节点数':>8} {'体积':>8}")
     for cfg in CANDIDATES:
-        m = xgb_clf(random_state=RANDOM_SEED, **cfg)
+        extra = {"monotone_constraints": monotone_constraints} if monotone_constraints else {}
+        m = xgb_clf(random_state=RANDOM_SEED, **cfg, **extra)
         m.fit(Xtr, ytr)
         auc = roc_auc_score(yte, m.predict_proba(Xte)[:, 1])
         nodes = int(m.get_booster().trees_to_dataframe().shape[0])
@@ -266,7 +288,8 @@ def pick_config(Xtr, ytr, Xte, yte, tag):
     return elig[0]
 
 
-def build_payload(name, feat_cols, cfg, model, Xtr, ytr, Xte, yte, with_shap=True):
+def build_payload(name, feat_cols, cfg, model, Xtr, ytr, Xte, yte,
+                  with_shap=True, monotone_constraints=None):
     """打包单个部署模型：树 + 截距 + 指标 + 曲线 + SHAP 表"""
     trees, n_nodes = export_xgb_trees(model, feat_cols)
     dec = decode(trees)
@@ -278,9 +301,10 @@ def build_payload(name, feat_cols, cfg, model, Xtr, ytr, Xte, yte, with_shap=Tru
     ref = model.predict_proba(Xte.iloc[:300])[:, 1]
     dmax, dmean = float(np.abs(ref - got).max()), float(np.abs(ref - got).mean())
 
+    extra = {"monotone_constraints": monotone_constraints} if monotone_constraints else {}
     oof = np.zeros(len(Xtr))
     for tr, va in StratifiedKFold(5, shuffle=True, random_state=RANDOM_SEED).split(Xtr, ytr):
-        mm = xgb_clf(random_state=RANDOM_SEED, **cfg)
+        mm = xgb_clf(random_state=RANDOM_SEED, **cfg, **extra)
         mm.fit(Xtr.iloc[tr], ytr.iloc[tr])
         oof[va] = mm.predict_proba(Xtr.iloc[va])[:, 1]
     prec, rec, grid = precision_recall_curve(ytr, oof)
@@ -323,7 +347,7 @@ def main():
     print(" 部署模型导出：XGBoost 树结构 → 可移植 JSON")
     print("=" * 70)
 
-    df = pd.read_parquet(DATA_PROCESSED / "ml_dataset.parquet")
+    df = _load_ml_dataset()
     y = df["is_hot"].astype(int)
     Xc = df[WEB_FEAT_CONTENT].astype(float).fillna(0)
     Xf = df[WEB_FEAT_FULL].astype(float).fillna(0)
@@ -340,8 +364,10 @@ def main():
     print(f"        → 树{cfg_c['n_estimators']} 深{cfg_c['max_depth']}，"
           f"AUC {auc_c:.4f}，节点 {n_c:,}")
 
-    print("\n  [2/4] 全特征模型（内容 + 观众反馈）配置筛选 ...")
-    auc_f, cfg_f, m_f, n_f, _ = pick_config(Xf_tr, y_tr, Xf_te, y_te, "全特征版")
+    mc_full = _monotone_tuple(WEB_FEAT_FULL)
+    print("\n  [2/4] 全特征模型（内容 + 观众反馈，正向互动单调性约束）配置筛选 ...")
+    auc_f, cfg_f, m_f, n_f, _ = pick_config(Xf_tr, y_tr, Xf_te, y_te, "全特征版",
+                                            monotone_constraints=mc_full)
     print(f"        → 树{cfg_f['n_estimators']} 深{cfg_f['max_depth']}，"
           f"AUC {auc_f:.4f}，节点 {n_f:,}")
     print(f"        观众反馈带来的 AUC 增量：{auc_f - auc_c:+.4f}")
@@ -353,7 +379,9 @@ def main():
     print(f"        冷启动版：{model_a['n_nodes']:,} 节点 | "
           f"自检最大偏差 {model_a['selftest']['max_diff']:.2e}")
     model_b = build_payload("全特征版（内容 + 观众反馈）", WEB_FEAT_FULL, cfg_f, m_f,
-                            Xf_tr, y_tr, Xf_te, y_te, with_shap=True)
+                            Xf_tr, y_tr, Xf_te, y_te, with_shap=True,
+                            monotone_constraints=mc_full)
+    model_b["monotone_features"] = sorted(MONOTONE_POS)
     print(f"        全特征版：{model_b['n_nodes']:,} 节点 | "
           f"自检最大偏差 {model_b['selftest']['max_diff']:.2e}（{time.time()-t0:.0f}s）")
     for m in (model_a, model_b):
@@ -363,7 +391,7 @@ def main():
                 f"部署概率将不可信")
 
     print("\n  [4/4] 打包数据集画像与题材先验 ...")
-    d = pd.read_parquet(DATA_PROCESSED / "ml_dataset.parquet")
+    d = _load_ml_dataset()
     kpi = {
         "dramas": int(len(d)),
         "hot_rate": round(float(d["is_hot"].mean()) * 100, 2),
