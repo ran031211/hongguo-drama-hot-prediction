@@ -142,7 +142,8 @@ def main():
         raise FileNotFoundError(f"缺少 {WEBMODEL}，请先执行 export_webmodel.py")
     P = json.loads(WEBMODEL.read_text(encoding="utf-8"))
     cold, full = P["models"]["cold"], P["models"]["full"]
-    df = pd.read_parquet(DATA_PROCESSED / "ml_dataset.parquet")
+    pq = DATA_PROCESSED / "ml_dataset.parquet"
+    df = pd.read_parquet(pq) if pq.exists() else pd.read_csv(DATA_PROCESSED / "ml_dataset.csv")
 
     # ---------- ① 结构完整性 ----------
     banner("① 结构完整性")
